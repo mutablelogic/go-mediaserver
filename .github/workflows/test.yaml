@@ -1,0 +1,79 @@
+name: Test
+
+# Pull requests are tested on Linux. Pushes to main, and a run by hand, are tested on
+# macOS too, as there can be a long wait for its runners.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # In a container, as go-media's libraries are built on Debian trixie
+  linux:
+    name: Test (linux-${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    strategy:
+      # Report results for every platform, even if one fails
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Install build tools
+        run: apt-get update && apt-get install -y build-essential ca-certificates curl git pkg-config
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The checkout has another owner, which git refuses to read by default
+      - name: Configure git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install packages
+        run: make packages
+
+      - name: Test
+        run: make test
+
+      - name: Build
+        run: make
+
+  macos:
+    name: Test (darwin-arm64)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install packages
+        run: make packages
+
+      - name: Test
+        run: make test
+
+      - name: Build
+        run: make
