@@ -28,20 +28,10 @@ func (manager *Manager) ListPixelFormats(ctx context.Context, req schema.PixelFo
 	formats := slices.DeleteFunc(profile.ListPixelFormats(), func(f gomedia.PixelFormat) bool {
 		return !accepts(req.Name, f.Name) || !accepts(req.NumPlanes, uint64(f.NumPlanes))
 	})
-	total := uint64(len(formats))
 
-	// Set the result header
-	result := schema.PixelFormatList{PixelFormatListRequest: req, Count: total}
-	result.OffsetLimit.Clamp(total)
-
-	// Clamp has limited it to the formats after the offset
-	start, end := min(result.Offset, total), total
-	if result.Limit != nil {
-		end = start + types.Value(result.Limit)
-	}
-	result.Body = formats[start:end]
-
-	// Return success
+	// Return the page
+	result := schema.PixelFormatList{PixelFormatListRequest: req, Count: uint64(len(formats))}
+	result.Body = page(formats, &result.OffsetLimit, func(f gomedia.PixelFormat) string { return f.Name })
 	return result, nil
 }
 
@@ -58,13 +48,5 @@ func (manager *Manager) GetPixelFormat(ctx context.Context, name string) (_ *gom
 			return types.Ptr(format), nil
 		}
 	}
-	return nil, gomedia.ErrNotFound.Withf("pixel format %q not found", name)
-}
-
-////////////////////////////////////////////////////////////////////////////////
-// PRIVATE METHODS
-
-// accepts returns whether a filter of a list is for a value, or isn't set
-func accepts[T comparable](filter *T, value T) bool {
-	return filter == nil || *filter == value
+	return nil, gomedia.ErrNotFound.Withf("pixel format %q", name)
 }

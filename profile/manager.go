@@ -7,9 +7,8 @@ import (
 ///////////////////////////////////////////////////////////////////////////////
 // TYPES
 
-// Manager runs requests as tasks, with the engines which have their models,
-// which it loads, and keeps loaded until it's closed. Models are pulled into
-// its cache.
+// Manager lists the capabilities which a profile can use, such as pixel
+// formats
 type Manager struct {
 	*opts
 	running atomic.Bool // While Run runs

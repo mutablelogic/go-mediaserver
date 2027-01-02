@@ -36,5 +36,12 @@ func RegisterHandlers(manager *profile.Manager, router *httprouter.Router) error
 	return errors.Join(
 		pixelFormatListHandler(manager, router, documentation),
 		pixelFormatGetHandler(manager, router, documentation),
+		sampleFormatListHandler(manager, router, documentation),
+		sampleFormatGetHandler(manager, router, documentation),
+		channelLayoutListHandler(manager, router, documentation),
+		channelLayoutGetHandler(manager, router, documentation),
+		codecListHandler(manager, router, documentation),
+		formatListHandler(manager, router, documentation),
+		deviceListHandler(manager, router, documentation),
 	)
 }

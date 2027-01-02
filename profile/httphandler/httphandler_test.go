@@ -33,7 +33,7 @@ func Test_Handlers_001(t *testing.T) {
 		assert.Equal(t, "Capabilities", spec.Tags[0].Name)
 		assert.NotEmpty(t, spec.Tags[0].Description)
 	}
-	assert.Len(t, spec.Paths, 2)
+	assert.Len(t, spec.Paths, 9)
 	for path, item := range spec.Paths {
 		var op struct {
 			Summary, Description string

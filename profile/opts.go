@@ -1,7 +1,12 @@
 package profile
 
 import (
+	"time"
+
 	// Packages
+	gomedia "github.com/mutablelogic/go-media"
+	profile "github.com/mutablelogic/go-media/profile"
+	broadcaster "github.com/mutablelogic/go-server/broadcaster"
 	trace "go.opentelemetry.io/otel/trace"
 )
 
@@ -12,14 +17,17 @@ import (
 type Opt func(*opts) error
 
 type opts struct {
-	tracer trace.Tracer
+	tracer      trace.Tracer
+	broadcaster *broadcaster.Broadcaster
+	devices     func() []gomedia.Device // Lists the server's devices
+	interval    time.Duration           // How often Run looks for changes of the devices
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // LIFECYCLE
 
 func applyOpts(opt ...Opt) (*opts, error) {
-	o := new(opts)
+	o := &opts{devices: profile.ListDevices, interval: devicesInterval}
 	for _, fn := range opt {
 		if err := fn(o); err != nil {
 			return nil, err
@@ -35,6 +43,19 @@ func applyOpts(opt ...Opt) (*opts, error) {
 func WithTracer(tracer trace.Tracer) Opt {
 	return func(o *opts) error {
 		o.tracer = tracer
+		return nil
+	}
+}
+
+// WithBroadcaster sets the broadcaster which Run publishes changes to, such as
+// a device which is plugged in, or removed. Its owner runs it, and serves it.
+// Without one, changes aren't published.
+func WithBroadcaster(b *broadcaster.Broadcaster) Opt {
+	return func(o *opts) error {
+		if b == nil {
+			return gomedia.ErrBadParameter.With("missing broadcaster")
+		}
+		o.broadcaster = b
 		return nil
 	}
 }
