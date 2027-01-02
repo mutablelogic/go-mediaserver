@@ -35,7 +35,7 @@ func Test_Handlers_001(t *testing.T) {
 		assert.NotEmpty(t, spec.Tags[0].Description)
 		assert.NotEmpty(t, spec.Tags[1].Description)
 	}
-	assert.Len(t, spec.Paths, 11)
+	assert.Len(t, spec.Paths, 12)
 	var count int
 	for path, item := range spec.Paths {
 		assert.Contains(t, item, "get", path)
@@ -52,5 +52,5 @@ func Test_Handlers_001(t *testing.T) {
 			count++
 		}
 	}
-	assert.Equal(t, 14, count)
+	assert.Equal(t, 15, count)
 }

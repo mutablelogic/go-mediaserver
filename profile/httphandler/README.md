@@ -71,3 +71,9 @@ With a `name`, such as `mp4`, each format has its options, and one which can be 
 List the cameras, microphones, screens and other devices of the server by name, a page at a time. They're those which are attached when it's called. A page has at most `limit` devices, starting at `offset`, and `count` is the number which match. Filter by `name`, `format`, which is the driver, `type`, which is `audio` or `video`, `is_input` and `is_output`. Returns 400 if the query is invalid.
 
 With `GET /changes?schema=profile&table=device`, a device which is plugged in is a `create` change, one which is removed is a `delete`, and one whose index, or whether it's the default, changes is an `update`. A change's `row` is the device's name, and its `data` is the device. Start the stream, and then list the devices, so that no changes are missed.
+
+### GET /hardware
+
+List the GPUs and other hardware of the server which can decode, filter or encode video, by type, a page at a time. A GPU is listed once for each type it has, such as `cuda` and `vulkan`. A page has at most `limit`, starting at `offset`, and `count` is the number which match. Filter by `type` and `is_default`. Returns 400 if the query is invalid.
+
+The default is the one which is used first when a profile's hardware is `auto` or `required`, rather than a type, unless it can't encode the video. There's none when the server only has drivers which use the CPU. The hardware is detected the first time it's listed, which can take a few seconds, and isn't detected again until the server restarts.

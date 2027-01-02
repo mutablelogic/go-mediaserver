@@ -21,6 +21,7 @@ type ClientCommands struct {
 	CodecCommands
 	FormatCommands
 	DeviceCommands
+	HardwareCommands
 }
 
 ///////////////////////////////////////////////////////////////////////////////

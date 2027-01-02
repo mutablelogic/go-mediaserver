@@ -1,10 +1,12 @@
 package profile
 
 import (
+	"sync"
 	"time"
 
 	// Packages
 	gomedia "github.com/mutablelogic/go-media"
+	hardware "github.com/mutablelogic/go-media/hardware"
 	profile "github.com/mutablelogic/go-media/profile"
 	store "github.com/mutablelogic/go-mediaserver/profile/store"
 	broadcaster "github.com/mutablelogic/go-server/broadcaster"
@@ -22,6 +24,7 @@ type opts struct {
 	broadcaster *broadcaster.Broadcaster
 	store       store.Store             // Or nil, when there are no saved profiles
 	devices     func() []gomedia.Device // Lists the server's devices
+	hardware    func() []hardware.Info  // Detects the server's hardware, once
 	interval    time.Duration           // How often Run looks for changes of the devices
 }
 
@@ -29,7 +32,7 @@ type opts struct {
 // LIFECYCLE
 
 func applyOpts(opt ...Opt) (*opts, error) {
-	o := &opts{devices: profile.ListDevices, interval: devicesInterval}
+	o := &opts{devices: profile.ListDevices, hardware: sync.OnceValue(hardware.Devices), interval: devicesInterval}
 	for _, fn := range opt {
 		if err := fn(o); err != nil {
 			return nil, err

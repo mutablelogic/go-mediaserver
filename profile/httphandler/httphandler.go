@@ -49,5 +49,6 @@ func RegisterHandlers(manager *profile.Manager, router *httprouter.Router) error
 		codecListHandler(manager, router, documentation),
 		formatListHandler(manager, router, documentation),
 		deviceListHandler(manager, router, documentation),
+		hardwareListHandler(manager, router, documentation),
 	)
 }
