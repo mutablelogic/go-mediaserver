@@ -27,6 +27,8 @@ github.com/mutablelogic/go-server v1.8.39 h1:Yhb9EILnJeCA9jhnNPIzUuOjqPkl0qzhMQf
 github.com/mutablelogic/go-server v1.8.39/go.mod h1:pnZXNR6WXhmup+aRl3MPaO5XyfRyPH+tWsnP7HwBIrA=
 github.com/mutablelogic/go-server v1.8.40 h1:TkA0Ri2aROJ1sAkwMTZbVBLrIKxG5cdhnn+sS/EPIlY=
 github.com/mutablelogic/go-server v1.8.40/go.mod h1:pnZXNR6WXhmup+aRl3MPaO5XyfRyPH+tWsnP7HwBIrA=
+github.com/mutablelogic/go-sqlite v1.1.4 h1:Pz0h4x6wiGGotZt9J9SJy3pGZS+NoVWcv0UgS08YyL4=
+github.com/mutablelogic/go-sqlite v1.1.4/go.mod h1:tEYzRuNFAX7uiwyr1C+ApaRXUPOFk9V/moCgN8RYWq8=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.opentelemetry.io/auto/sdk v1.2.2 h1:ErNn7NW2t1F9CFBLb9iyPMyLRbcEd07l5m/StCe9AEE=

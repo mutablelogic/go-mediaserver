@@ -12,6 +12,7 @@ import (
 	gomedia "github.com/mutablelogic/go-media"
 	mediaserver "github.com/mutablelogic/go-mediaserver"
 	httpresponse "github.com/mutablelogic/go-server/pkg/httpresponse"
+	sqlite "github.com/mutablelogic/go-sqlite"
 	assert "github.com/stretchr/testify/assert"
 )
 
@@ -29,6 +30,13 @@ func Test_HTTPErr(t *testing.T) {
 		{fmt.Errorf("wrapped: %w", gomedia.ErrNotFound), http.StatusNotFound},
 		{errors.New("another"), http.StatusInternalServerError},
 		{httpresponse.ErrConflict.With("busy"), http.StatusConflict},
+		{sqlite.ErrBadParameter.With("name"), http.StatusBadRequest},
+		{sqlite.ErrNotFound, http.StatusNotFound},
+		{sqlite.ErrNotImplemented, http.StatusNotImplemented},
+		{sqlite.ErrConflict.With("serial"), http.StatusConflict},
+		{sqlite.ErrNotAvailable, http.StatusServiceUnavailable},
+		{sqlite.NewDatabaseError(errors.New("unique"), sqlite.ErrUniqueViolation, sqlite.ErrConflict), http.StatusConflict},
+		{sqlite.NewDatabaseError(errors.New("disk")), http.StatusInternalServerError},
 	} {
 		t.Run(test.err.Error(), func(t *testing.T) {
 			err := mediaserver.HTTPErr(test.err)
