@@ -2,6 +2,7 @@ package profile
 
 import (
 	"context"
+	"slices"
 
 	// Packages
 	otel "github.com/mutablelogic/go-client/pkg/otel"
@@ -23,7 +24,10 @@ func (manager *Manager) ListPixelFormats(ctx context.Context, req schema.PixelFo
 	)
 	defer func() { endSpan(err) }()
 
-	formats := profile.ListPixelFormats(req.PixelFormatListRequest)
+	// Keep those which match
+	formats := slices.DeleteFunc(profile.ListPixelFormats(), func(f gomedia.PixelFormat) bool {
+		return !accepts(req.Name, f.Name) || !accepts(req.NumPlanes, uint64(f.NumPlanes))
+	})
 	total := uint64(len(formats))
 
 	// Set the result header
@@ -43,15 +47,24 @@ func (manager *Manager) ListPixelFormats(ctx context.Context, req schema.PixelFo
 
 // GetPixelFormat returns a pixel format by its name, such as "yuv420p", or ErrNotFound
 // when there's none.
-func (manager *Manager) GetPixelFormat(ctx context.Context, name string) (_ *profile.PixelFormat, err error) {
+func (manager *Manager) GetPixelFormat(ctx context.Context, name string) (_ *gomedia.PixelFormat, err error) {
 	ctx, endSpan := otel.StartSpan(manager.tracer, ctx, "GetPixelFormat",
 		attribute.String("arg.name", name),
 	)
 	defer func() { endSpan(err) }()
 
-	formats := profile.ListPixelFormats(profile.PixelFormatListRequest{Name: types.Ptr(name)})
-	if len(formats) == 0 {
-		return nil, gomedia.ErrNotFound.Withf("pixel format %q not found", name)
+	for _, format := range profile.ListPixelFormats() {
+		if format.Name == name {
+			return types.Ptr(format), nil
+		}
 	}
-	return types.Ptr(formats[0]), nil
+	return nil, gomedia.ErrNotFound.Withf("pixel format %q not found", name)
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// PRIVATE METHODS
+
+// accepts returns whether a filter of a list is for a value, or isn't set
+func accepts[T comparable](filter *T, value T) bool {
+	return filter == nil || *filter == value
 }
