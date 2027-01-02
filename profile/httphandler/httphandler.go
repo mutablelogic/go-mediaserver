@@ -18,8 +18,11 @@ import (
 //go:embed README.md
 var readme []byte
 
-// tagCapabilities groups what can be listed in the documentation
-const tagCapabilities = "Capabilities"
+// The tags group the operations in the documentation
+const (
+	tagProfile      = "Profile"
+	tagCapabilities = "Capabilities"
+)
 
 ///////////////////////////////////////////////////////////////////////////////
 // LIFECYCLE
@@ -31,9 +34,12 @@ func RegisterHandlers(manager *profile.Manager, router *httprouter.Router) error
 		return gomedia.ErrBadParameter.With("no manager or router")
 	}
 	documentation := openapi.ParseMarkdown(readme)
+	router.Spec().AddTag(tagProfile, documentation.Section(2, tagProfile).Body)
 	router.Spec().AddTag(tagCapabilities, documentation.Section(2, tagCapabilities).Body)
-	router.Spec().AddTagGroup("Profiles", tagCapabilities)
+	router.Spec().AddTagGroup("Profiles", tagProfile, tagCapabilities)
 	return errors.Join(
+		profileListHandler(manager, router, documentation),
+		profileHandler(manager, router, documentation),
 		pixelFormatListHandler(manager, router, documentation),
 		pixelFormatGetHandler(manager, router, documentation),
 		sampleFormatListHandler(manager, router, documentation),

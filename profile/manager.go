@@ -8,7 +8,7 @@ import (
 // TYPES
 
 // Manager lists the capabilities which a profile can use, such as pixel
-// formats
+// formats, and keeps saved profiles
 type Manager struct {
 	*opts
 	running atomic.Bool // While Run runs

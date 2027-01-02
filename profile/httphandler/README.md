@@ -1,5 +1,31 @@
 # Profiles
 
+## Profile
+
+A saved profile is how a file is made, by name: its format, and how its video, audio and subtitles are encoded. A file has no stream of a type which the profile doesn't have.
+
+With `GET /changes?schema=profile&table=profile`, there's a change when a profile is created, updated or deleted. It doesn't say which, so list the profiles again.
+
+### GET /profile
+
+List the saved profiles by name, a page at a time. A page has at most `limit` profiles, and never more than 100, starting at `offset`, and `count` is the number of them all. Returns 400 if the query is invalid.
+
+### POST /profile
+
+Save a new profile. The name starts with a letter, and has up to 64 letters, digits, hyphens and underscores. Returns 400 if the name isn't valid, or if the server can't use the settings, such as when it doesn't have the encoder, or the format can't have the codec, and 409 if there's a profile with the name.
+
+### GET /profile/{name}
+
+Get a saved profile by its name. Returns 404 if there's no profile with the name.
+
+### PUT /profile/{name}
+
+Replace the description and all the settings of a saved profile. The `serial` is that of the profile when it was read. Returns 400 if there's no serial, or if the server can't use the settings, 404 if there's no profile with the name, and 409 if it was updated since it was read.
+
+### DELETE /profile/{name}
+
+Delete a saved profile, and return it as it was. The `serial` is that of the profile when it was read. Returns 400 if there's no serial, 404 if there's no profile with the name, and 409 if it was updated since it was read.
+
 ## Capabilities
 
 The capabilities describe what media can be encoded and decoded by the server.

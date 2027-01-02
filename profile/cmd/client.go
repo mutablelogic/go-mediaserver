@@ -14,6 +14,7 @@ import (
 
 // ClientCommands are the commands which call the profile API
 type ClientCommands struct {
+	ProfileCommands
 	PixelFormatCommands
 	SampleFormatCommands
 	ChannelLayoutCommands

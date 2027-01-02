@@ -2,6 +2,7 @@ package schema
 
 import (
 	"net/url"
+	"strconv"
 	"time"
 
 	// Packages
@@ -31,6 +32,17 @@ type Profile struct {
 	ModifiedAt *time.Time `json:"modified_at,omitempty" help:"When the profile was last updated, if it has been."`
 }
 
+// ProfileCreateRequest is a new profile to save
+type ProfileCreateRequest struct {
+	Name string `json:"name" help:"Unique name of the profile, which starts with a letter, and has up to 64 letters, digits, hyphens and underscores." example:"web-720p"`
+	ProfileMeta
+}
+
+// ProfileSerialRequest is which version of a profile to update or delete
+type ProfileSerialRequest struct {
+	Serial uint64 `json:"serial" help:"Serial of the profile which was read." example:"1"`
+}
+
 // ProfileListRequest is which saved profiles to list
 type ProfileListRequest struct {
 	types.OffsetLimit
@@ -45,6 +57,11 @@ type ProfileList struct {
 
 ////////////////////////////////////////////////////////////////////////////////
 // PUBLIC METHODS
+
+// Query returns the request as the query of a URL
+func (r ProfileSerialRequest) Query() url.Values {
+	return url.Values{"serial": {strconv.FormatUint(r.Serial, 10)}}
+}
 
 // Query returns the request as the query of a URL, without the values which
 // aren't set

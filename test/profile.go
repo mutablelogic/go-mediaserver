@@ -7,6 +7,7 @@ import (
 
 	// Packages
 	profile "github.com/mutablelogic/go-mediaserver/profile"
+	sqlite "github.com/mutablelogic/go-mediaserver/profile/store/sqlite"
 )
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -21,6 +22,22 @@ func NewProfileManager(t testing.TB, opt ...profile.Opt) *profile.Manager {
 	}
 	t.Cleanup(RunProfileManager(t, manager))
 	return manager
+}
+
+// NewProfileStore returns an empty store of saved profiles, in memory, until the test
+// ends
+func NewProfileStore(t testing.TB) *sqlite.Store {
+	t.Helper()
+	store, err := sqlite.New(context.Background(), sqlite.Memory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return store
 }
 
 // Ensure a profile manager runs, until the function it returns is

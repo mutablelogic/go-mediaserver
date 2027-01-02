@@ -47,9 +47,9 @@ type RunServer struct {
 func (runner *RunServer) Run(ctx server.Cmd) error {
 	ctx.Logger().InfoContext(ctx.Context(), "starting server", "name", ctx.Name(), "version", ctx.Version())
 	return runner.withBroadcaster(ctx, func(ctx server.Cmd, b *broadcaster.Broadcaster) error {
-		return runner.Profile.WithProfileManager(ctx, &runner.RunServer, func(ctx server.Cmd, _ *profile.Manager) error {
+		return runner.Profile.WithProfileManager(ctx, &runner.RunServer, b, func(ctx server.Cmd, _ *profile.Manager) error {
 			return runner.RunServer.Run(ctx)
-		}, profile.WithBroadcaster(b))
+		})
 	})
 }
 

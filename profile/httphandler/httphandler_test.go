@@ -18,7 +18,7 @@ import (
 func Test_Handlers_001(t *testing.T) {
 	assert.ErrorIs(t, httphandler.RegisterHandlers(nil, nil), gomedia.ErrBadParameter)
 
-	// The tag and each operation are documented
+	// The tags and each operation are documented
 	_, router := test.NewProfileServer(t)
 	data, err := json.Marshal(router.Spec())
 	require.NoError(t, err)
@@ -29,18 +29,28 @@ func Test_Handlers_001(t *testing.T) {
 		Paths map[string]map[string]json.RawMessage
 	}
 	require.NoError(t, json.Unmarshal(data, &spec))
-	if assert.Len(t, spec.Tags, 1) {
-		assert.Equal(t, "Capabilities", spec.Tags[0].Name)
+	if assert.Len(t, spec.Tags, 2) {
+		assert.Equal(t, "Profile", spec.Tags[0].Name)
+		assert.Equal(t, "Capabilities", spec.Tags[1].Name)
 		assert.NotEmpty(t, spec.Tags[0].Description)
+		assert.NotEmpty(t, spec.Tags[1].Description)
 	}
-	assert.Len(t, spec.Paths, 9)
+	assert.Len(t, spec.Paths, 11)
+	var count int
 	for path, item := range spec.Paths {
-		var op struct {
-			Summary, Description string
+		assert.Contains(t, item, "get", path)
+		for _, method := range []string{"get", "post", "put", "delete"} {
+			if _, ok := item[method]; !ok {
+				continue
+			}
+			var op struct {
+				Summary, Description string
+			}
+			require.NoError(t, json.Unmarshal(item[method], &op))
+			assert.NotEmpty(t, op.Summary, "%s %s", method, path)
+			assert.NotEmpty(t, op.Description, "%s %s", method, path)
+			count++
 		}
-		require.Contains(t, item, "get", path)
-		require.NoError(t, json.Unmarshal(item["get"], &op))
-		assert.NotEmpty(t, op.Summary, path)
-		assert.NotEmpty(t, op.Description, path)
 	}
+	assert.Equal(t, 14, count)
 }
